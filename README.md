@@ -13,6 +13,6 @@ Run `npm install`, then `npm run build` to regenerate `dist/output.css`. Use `np
 
 ## Design
 
-The reading order prioritizes identity, selected projects, experience, expertise, background, outreach, and contact. A restrained blue accent, slate research showcase, system typography, and shared spacing and border tokens keep the presentation consistent. The layout adapts at 1050, 760, and 480 pixels, with dedicated mobile navigation and reduced-motion support.
+The reading order prioritizes selected projects, followed by experience, background, outreach, and contact. A warm paper palette, graphite typography, a restrained vermilion accent, and an editorial index structure create a technical dossier rather than a conventional landing page. The layout adapts at 1050, 800, and 540 pixels, with dedicated mobile navigation and reduced-motion support.
 
 Content and reported project metrics are grounded in the existing portfolio and `dist/assets/portfolio_gemilang.pdf`. Update both sources when professional details change. Original photographs are retained; the page loads optimized WebP copies.
