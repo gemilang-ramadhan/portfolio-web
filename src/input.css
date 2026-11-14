@@ -21,3 +21,20 @@
 @media(max-width:800px){.hero-grid{grid-template-columns:minmax(0,1fr) 160px;align-items:end}.hero-primary{grid-column:1}.hero-portrait{grid-column:2}.hero-note{grid-column:1/-1}}
 @media(max-width:540px){.hero-grid{display:grid;grid-template-columns:1fr;gap:28px}.hero-primary,.hero-portrait,.hero-note{grid-column:1;grid-row:auto}.hero-portrait{width:min(100%,360px)}.hero-portrait img{aspect-ratio:16/9;object-position:center 24%}.hero-portrait figcaption{display:flex;justify-content:space-between}.hero-note{margin-top:5px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Current experience: keep the editorial timeline while highlighting the active role. */
+.timeline .timeline-current{background:var(--white);border-bottom:1px solid var(--ink);border-left:3px solid var(--accent);padding:30px 24px 34px;gap:clamp(22px,3vw,48px)}
+.current-badge{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:5px 8px;border:1px solid var(--line);font:9px/1.4 "Courier New",monospace;text-transform:uppercase;letter-spacing:.06em}
+.current-badge i{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.employer-logo{display:inline-block;padding:12px 14px;margin-bottom:22px;background:#fff;border:1px solid var(--line)}
+.employer-logo img{width:133px;height:30px;object-fit:contain}
+.experience-focus{font-size:11px;font-weight:600;margin-bottom:14px}
+.timeline .experience-tools{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin-top:20px;color:var(--ink);font:10px/1.4 "Courier New",monospace}
+.timeline .experience-tools li{margin:0;padding:5px 8px;border:1px solid var(--line)}
+.hero-register a:hover{color:var(--accent)}
+@media(max-width:540px){.timeline .timeline-current{padding:24px 18px 28px}.timeline-period{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.timeline-period .timeline-date{padding:0}.current-badge{margin:0}.timeline-current .timeline-role{margin-top:25px}.employer-logo{margin-bottom:16px}}
+
+.experience-link{display:inline-flex;align-items:center;gap:18px;margin-top:17px;padding:6px 0;border-bottom:1px solid var(--line);font-size:11px}
+.experience-link span{color:var(--accent)}
+.experience-link:hover{border-color:var(--accent)}
+@media(min-width:541px) and (max-width:800px){.timeline-details{grid-column:2}}
