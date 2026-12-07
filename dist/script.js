@@ -13,7 +13,7 @@
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) setMenu(false, true); });
   document.addEventListener('click', event => { if (!menu.hidden && !event.target.closest('.site-header')) setMenu(false); });
   matchMedia('(min-width: 801px)').addEventListener('change', event => { if (event.matches) setMenu(false); });
-  const links = [...document.querySelectorAll('.desktop-nav a, .index-rail a')];
+  const links = [...document.querySelectorAll('.desktop-nav a, .mobile-menu a')];
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
       if (!entry.isIntersecting) return;
