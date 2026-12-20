@@ -1,23 +1,24 @@
 # Gemilang Ramadhan – Portfolio
 
-A responsive, static portfolio centered on autonomous systems research, applied machine learning, and web development.
+A static portfolio for Muhammad Gemilang Ramadhan’s work in network analysis, machine learning, and autonomous navigation.
 
 ## Development
 
-- `dist/index.html`: page content and semantic structure (the deployed HTML source).
-- `src/input.css`: design tokens, component styles, and responsive layouts.
-- `dist/script.js`: mobile navigation and active section tracking.
-- `dist/assets/`: project images, optimized WebP photographs, and résumé.
+Run `npm ci` and `npm run build` to generate the stylesheet. Use `npm run dev` to watch CSS changes. Serve the site locally with `python3 -m http.server 4173 --directory dist` and open http://localhost:4173.
 
-Run `npm install`, then `npm run build` to regenerate `dist/output.css`. Use `npm run dev` to watch CSS changes. Serve `dist/` using any static HTTP server; for example, `python3 -m http.server 4173 --directory dist`.
+- Edit the deployed page directly in `dist/index.html`.
+- Edit styles in `src/input.css`. The build replaces `dist/output.css`.
+- Navigation and the Jakarta clock are in `dist/script.js`.
+- The site ships from `dist/`. It requires no runtime package installation or external font service.
 
-## Design
+## Design and content
 
-The reading order is introduction, work experience, projects, background, outreach, and contact. Huawei, Kulkas Babe, and Anargya each appear once in the experience timeline; the projects section contains the USV thesis and JejakBatik. A warm paper palette, graphite typography, a restrained vermilion accent, and an editorial index structure create a technical dossier rather than a conventional landing page. The layout adapts at 1050, 800, and 540 pixels, with dedicated mobile navigation and reduced-motion support.
+The introduction uses the local portrait with a monochrome SVG filter. The source image stays in color. The Jakarta clock uses the browser’s time zone database. DM Sans and its SIL Open Font License are bundled in `dist/assets/fonts/`.
 
-Content and reported project metrics are grounded in the existing portfolio and `dist/assets/portfolio_gemilang.pdf`. Update both sources when professional details change. Original photographs are retained; the page loads optimized WebP copies.
+Experience entries show roles alongside their descriptions. The LSS-01 tabs share a single illustration area and text row. With JavaScript disabled, the notes appear in sequence. The LSS-01 project links to the simulation plot and thesis, and JejakBatik links to its GitHub repository.
 
+Keep professional details consistent with `dist/assets/portfolio_gemilang.pdf`. Its download filename is `CV-Gemilang.pdf`.
 
-The active experience entry is Huawei, Data Analyst Intern (Sep 2026 – Present), based on `CV-Gemilang.pdf`. The current résumé is served at `dist/assets/portfolio_gemilang.pdf` to preserve the existing asset path; its download filename is `CV-Gemilang.pdf`.
+The Huawei mark in the experience list comes from the [official Huawei logo](https://www.huawei.com/-/media/hcomponent-header/1.0.1.20260908162100/component/img/huawei_logo.png) stored in `dist/assets/huawei-logo.png`.
 
-The local Huawei logo at `dist/assets/huawei-logo.png` was sourced from Huawei's official website: https://www.huawei.com/-/media/hcomponent-header/1.0.1.20260908162100/component/img/huawei_logo.png. It is displayed in its original colors and proportions to identify the employer.
+The [Kulkas Babe square logo](https://kulkasbabe.id/images/logo-square.png) is stored in `dist/assets/kulkas-babe-logo.png`.
