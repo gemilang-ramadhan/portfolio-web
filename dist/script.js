@@ -115,3 +115,23 @@ if ('IntersectionObserver' in window) {
     if (block.getBoundingClientRect().top >= innerHeight) reveals.observe(block);
   }
 }
+
+// JejakBatik app screens and training results.
+const capstone = document.querySelector('.capstone');
+const caption = capstone.querySelector('figcaption');
+const captions = [
+  caption.textContent,
+  'Loss and accuracy during initial training and fine-tuning. Open the chart for a closer look.',
+];
+const evidence = document.querySelector('.evidence');
+evidence.hidden = false;
+evidence.querySelectorAll('button').forEach(
+  (btn, index) =>
+    (btn.onclick = () => {
+      evidence
+        .querySelectorAll('button')
+        .forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+      capstone.querySelectorAll('.phones a').forEach((a, i) => (a.hidden = i !== index));
+      caption.textContent = captions[index];
+    }),
+);

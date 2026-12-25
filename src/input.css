@@ -193,26 +193,141 @@ time { font-variant-numeric: tabular-nums }
 .job-copy strong, .description strong, .panels strong { color: var(--ink) }
 .job-copy p + p, .panels p + p { margin-top: 12px }
 
-/* Projects */
-.project, .profile-ledger, .field-notes {
+/* Shared two-column lists */
+.profile-ledger, .field-notes {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: start;
   gap: clamp(40px, 6vw, 88px);
 }
-.project, .field-notes { margin-top: 40px }
-.project { align-items: center; row-gap: 0 }
-.project + .project { margin-top: clamp(48px, 5vw, 80px) }
-.project-art { position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 1.35; background: #102037 }
-.project-art img { width: 100%; height: 100%; object-fit: cover }
-.route { filter: hue-rotate(57deg); object-position: 50% 42% }
-.project h3 { margin-top: 8px }
-.description, .stack { margin-top: 16px }
+.field-notes { margin-top: 40px }
 
-/* Share one slot across tabs and keep both the plot and QR code uncropped. */
-.thesis { grid-template-rows: auto auto }
-.thesis header { grid-column: 2; align-self: end }
-.thesis .project-art { grid-area: 1 / 1 / 3 / 2; aspect-ratio: 1.28; width: 100% }
+/* Shared rows align titles, interactive previews and notes across the two projects. */
+#work {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(32px, 4vw, 56px);
+  row-gap: 18px;
+  scroll-margin-top: calc(32px - var(--space));
+}
+#work > h2 { grid-column: 1 / -1; margin-bottom: 12px }
+.project {
+  display: grid;
+  grid-row: span 3;
+  row-gap: inherit;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+.project > header, .project-body { display: flex; flex-direction: column }
+.project .date {
+  display: flex;
+  gap: 6px 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.project .date span { color: var(--blue); font-weight: 600 }
+.project h3 { margin: 6px 0 8px; font-size: clamp(24px, 2.25vw, 32px); letter-spacing: -.04em }
+.project-tabs, .evidence {
+  margin-top: auto;
+  display: flex;
+  gap: clamp(20px, 2.2vw, 34px);
+  border-bottom: 1px solid var(--line);
+  color: var(--body);
+  font-weight: 500;
+  font-size: 15px;
+}
+.project-tabs button, .evidence button {
+  min-height: 44px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+}
+.project-tabs [aria-selected=true], .evidence [aria-pressed=true] { color: var(--blue); border-color: currentColor }
+.project-art, .capstone { min-width: 0; position: relative; border-radius: 14px; overflow: hidden }
+.project-art { background: #09151f }
+.project-art img { width: 100%; height: 100%; object-fit: contain }
+.project-body { align-items: flex-start }
+.description + .description { margin-top: 12px }
+.project-body .stack { margin-top: auto; padding-top: 20px; font-weight: 500 }
+.project-body .text-link { margin-top: 12px; min-height: 40px; font-size: 16px }
+
+/* Each phone frames one panel of the original 1095 × 761 scan image. */
+.capstone { display: flex; flex-direction: column; background: #30111f; color: #ffe4e8 }
+.phones { display: grid; flex: 1; position: relative }
+@supports not (grid-template-rows: subgrid) {
+  .phones { flex: auto; aspect-ratio: 1.12 }
+}
+.phones a { outline-offset: -4px }
+.phones .screens { outline-color: white }
+.phones .icon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 16px;
+  height: 16px;
+  color: white;
+}
+.phones .curves .icon { color: var(--blue) }
+.capstone noscript a { color: white; margin: 8px 18px }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .device { transition: transform .25s ease-out }
+  .screens:hover .device:nth-child(2) { transform: translateY(-5px) }
+}
+.screens {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3%;
+  background: radial-gradient(ellipse at 50% 70%, #c33245, transparent 68%),
+    linear-gradient(145deg, #461525, #871022 52%, #410b1e);
+}
+.device {
+  --x: 86;
+  position: relative;
+  width: 26%;
+  aspect-ratio: 278 / 627;
+  overflow: hidden;
+  border-radius: 10% / 4.5%;
+  box-shadow: 0 0 0 3px #161118, 0 0 0 4px #ffffff63, 0 15px 32px #2203148c;
+}
+.device:nth-child(2) { --x: 408; width: 30%; z-index: 1 }
+.device:nth-child(3) { --x: 731 }
+.device img {
+  position: absolute;
+  width: calc(100% * 1095 / 278);
+  max-width: none;
+  top: calc(-100% * 67 / 627);
+  left: calc(-100% * var(--x) / 278);
+}
+.curves { display: grid; place-items: center; background: white; border: 1px solid var(--line); border-radius: 14px 14px 0 0 }
+.curves img { width: 100%; height: auto }
+.capstone figcaption, .instruction {
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 3em;
+}
+.capstone figcaption { padding: 16px 20px; min-height: calc(3em + 32px) }
+.instruction { color: #b6cbd9 }
+.sim-ui { container-type: inline-size }
+@container (max-width: 465px) {
+  .mode .reset { margin-left: auto }
+  .mode .key { order: 1; flex-basis: 100%; margin: 8px 0 0 }
+}
+@media (min-width: 901px) {
+  .sim .basin { margin: 8px auto 0; max-width: clamp(410px, 54vh, 540px) }
+  .sim .readout { padding-block: 10px; margin-block: 6px 10px }
+}
+@media (max-width: 900px) {
+  #work { grid-template-columns: minmax(0, 1fr) }
+  #work > h2 { margin-bottom: 10px }
+  .project + .project { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 34px }
+  .phones { aspect-ratio: 1.12; flex: auto }
+  .phones .icon { top: 10px; right: 10px; width: 14px; height: 14px }
+  .project-tabs, .evidence { font-size: 14px }
+  .project .date { font-size: 12px }
+  .device { box-shadow: 0 0 0 2px #161118, 0 0 0 3px #ffffff63, 0 10px 20px #2203148c }
+}
+
 .project-figure[inert] { opacity: 0; visibility: hidden }
 .project-figure {
   position: absolute;
@@ -223,7 +338,6 @@ time { font-variant-numeric: tabular-nums }
   padding: 8px 8px 32px;
 }
 .project-figure:focus-visible { outline-offset: -3px }
-.project-figure img { object-fit: contain }
 /* Use tested QR sizes to avoid blurring the module edges at fractional scales. */
 [data-panel="copyright"] {
   display: grid;
@@ -248,32 +362,76 @@ time { font-variant-numeric: tabular-nums }
   color: var(--blue);
 }
 .project-figure .icon { width: 14px; height: 14px }
-.project-tabs {
-  display: flex;
-  gap: clamp(20px, 2.5vw, 36px);
-  margin-top: 12px;
-  border-bottom: 1px solid var(--line);
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--body);
-}
-.project-tabs button { position: relative; min-height: 46px; margin-bottom: -1px }
-.project-tabs button::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  background: var(--blue);
-  transform: scaleX(0);
-}
-.project-tabs [aria-selected=true] { color: var(--blue) }
-.project-tabs [aria-selected=true]::after { transform: scaleX(1) }
-.project-body { align-self: start; margin-top: 20px }
-.project-body .text-link { margin-top: 16px }
 .panels { display: grid; gap: 16px }
 /* Inactive text still sizes the shared row so switching tabs never moves the next project. */
 .panels [role=tabpanel] { grid-area: 1 / 1 }
 .panels [inert] { visibility: hidden }
+
+/* Project evidence */
+#lss { scroll-margin-top:24px }
+.mode, .playback, .key { display:flex; align-items:center; gap:6px }
+.mode { flex-wrap: wrap }
+.mode button { padding:8px 11px; border:1px solid var(--line); border-radius:20px; font-size:13px; color:var(--body) }
+.mode button:hover { color:white; border-color:currentColor }
+.sim {
+  --line: #ffffff36;
+  --body: #d7e6f2;
+  color: #e8f3ff;
+  color-scheme: dark;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(115deg, #102231, #07101a);
+  padding: clamp(12px, 1.4vw, 18px);
+}
+.sim :focus-visible { outline-color: #9fefff }
+.sim[inert] { visibility:hidden }
+.sim .fallback img { height:auto; border-radius:5px }
+.mode button[aria-pressed=true] { background:#9eeafc17; color:#85e7ff; border-color:#70dff8a6 }
+.mode .reset { padding:9px }
+.basin canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.basin { position:relative; background:radial-gradient(ellipse,#11395373,transparent 70%); margin:12px -1.5% 0 }
+.plot-map { display:block; width:100%; color:#aec9d6; user-select:none }
+.plot-map text { font:500 1.32px "DM Sans",sans-serif; fill:#e5f5ff; paint-order:stroke; stroke:#091825; stroke-width:.32 }
+.plot-map .axis text {font-size:1.14px; fill:#aec9d6}
+.trail {filter:drop-shadow(0 0 .22px #64eaff)}
+.playback { gap:12px; padding:3px 0; flex-wrap:nowrap; font:12px ui-monospace,monospace; font-variant-numeric:tabular-nums; color:#d0eaff }
+.playback button { width:34px; height:34px; display:grid; place-items:center; flex:none; font:600 14px "DM Sans",sans-serif }
+.run-play { border-radius:50%; background:#8fe6f8; color:#051a27 }
+.run-play:hover { background:#fff; color:#051a27 }
+.run-play .icon { stroke-width:2.7 }
+.run-play:not(.paused) .play, .run-play.paused .pause { display:none }
+.playback input { min-width:0; flex:1; accent-color:#74e6ff; cursor:pointer }
+.rate { margin-left:auto }
+.readout { display:flex; justify-content:space-between; gap:8px; padding:14px 0; margin:10px 0; border-block:1px solid #ffffff21; color:#f1faff; font:500 clamp(14px,1.25vw,20px) "DM Sans",sans-serif; letter-spacing:-.015em; text-transform:none }
+.readout span::before { display:block; margin-bottom:4px; font:10px ui-monospace,monospace; color:#a2bfcc; text-transform:uppercase; letter-spacing:.07em }
+.readout span:first-child::before {content:"Distance"}
+.readout span:nth-child(2)::before {content:"Speed"}
+.readout span:last-child::before {content:"X, Y (m)"}
+.key { margin-left:auto; margin-right:10px; gap:12px; color:#d2e2ed; font-size:12px }
+.key span::before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#69eaff}
+.key span:nth-child(2)::before {background:#ff7068}
+.key span:last-child::before {background:#ffb35c}
+
+.sandbox .crossings,.sandbox .midpoint,.sandbox .key span:last-child { display:none }
+.sandbox .plot-map {cursor:crosshair}
+@media (max-width:1080px){
+ .readout {letter-spacing:0}
+}
+@media (max-width:800px){
+ .mode button { min-height:42px }
+ .mode .reset, .playback button { width:42px; height:42px }
+ .playback input { height:42px }
+ .mode {gap:5px}
+ .mode button {font-size:12px}
+ .readout {padding-block:10px}
+ .basin {margin:10px max(-3%, -10px) 0}
+ .playback {gap:7px;font-size:11px}
+}
+
+@media(max-width:530px){
+ .plot-map text {font-size:1.6px}
+ .plot-map .axis text {font-size:1.4px}
+}
 
 /* Background and outreach */
 .about p, .section-heading p { max-width: 720px; margin-top: 20px; font-size: 18px; line-height: 1.65 }
@@ -307,7 +465,6 @@ footer .icon { transform: rotate(180deg) }
   .portrait figcaption { font-size: 13px }
   .portrait span { gap: 4px }
   .job header { gap: 16px }
-  .project { column-gap: 4vw }
   .field-notes figcaption { grid-template-columns: 1fr; justify-items: start }
 }
 @media (max-width: 900px) {
@@ -334,15 +491,10 @@ footer .icon { transform: rotate(180deg) }
   .menu-button[aria-expanded=true] span:first-child { transform: translateY(4px) rotate(45deg) }
   .menu-button[aria-expanded=true] span:last-child { transform: translateY(-4px) rotate(-45deg) }
   .nav-resume { padding: 6px 12px }
-  .project, .profile-ledger { grid-template-columns: 1fr }
-  .project { gap: 28px; margin-top: 32px }
+  .profile-ledger { grid-template-columns: 1fr }
   .job { grid-template-columns: 1fr; gap: 16px; margin-top: 28px }
   .job + .job { padding-top: 28px; margin-top: 28px }
-  .thesis header, .thesis .project-art { grid-area: auto }
-  .project-art, .thesis .project-art { width: 100%; aspect-ratio: 1.6 }
-  .thesis { gap: 20px }
-  .project-body { margin-top: 0 }
-  .project + .project, .credentials, .profile-ledger { margin-top: 48px }
+  .credentials, .profile-ledger { margin-top: 48px }
   .credential-list article { grid-template-columns: 1fr; gap: 8px }
   .field-notes { gap: 24px }
   .field-notes img { aspect-ratio: 1.25 }
@@ -363,8 +515,6 @@ footer .icon { transform: rotate(180deg) }
   .socials { gap: 0 }
   .socials::before { margin-right: 6px }
   .socials .icon { width: 20px; height: 20px }
-  .project-tabs { gap: 0; justify-content: space-between; font-size: 14px }
-  .thesis .project-art { aspect-ratio: 1.22; max-height: 400px }
   .job header { gap: 12px }
   .company { width: 44px; height: 44px; font-size: 17px; border-radius: 10px }
   .huawei img { width: 30px; height: 26px }
@@ -386,7 +536,7 @@ footer .icon { transform: rotate(180deg) }
   .directory { grid-template-columns: auto }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .project-tabs button::after { transition: transform 180ms ease-out }
+  .project-tabs button, .evidence button { transition: color .18s, border-color .18s }
   .project-figure { transition: opacity 200ms ease, visibility 200ms }
   .panels [role=tabpanel]:not([inert]) { animation: tab-entry 200ms ease-out }
   .revealed { animation: scroll-entry 360ms ease-out }

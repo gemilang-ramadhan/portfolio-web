@@ -11,6 +11,7 @@
   <link rel="preload" href="./assets/fonts/dm-sans-bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="./output.css">
   <script src="./script.js" defer></script>
+  <script type="module" src="./simulation.js"></script>
 </head>
 <body>
   <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -127,18 +128,37 @@
     </section>
     <section id="work" class="wrap section">
       <h2>Selected projects</h2>
-      <article class="project thesis">
+      <article class="project thesis" id="lss">
         <header>
-          <p class="date">Undergraduate thesis at ITS · Jan – Jul 2026</p>
+          <p class="date"><span>ITS · Undergraduate thesis</span> Jan – Jul 2026</p>
           <h3>LSS-01 Autonomous Navigation</h3>
           <div class="project-tabs" role="tablist" aria-label="LSS-01 project details" hidden>
             <button id="overview-tab" role="tab" aria-controls="overview">Overview</button>
-            <button id="simulation-tab" role="tab" aria-controls="simulation">Simulation</button>
+            <button id="simulation-tab" role="tab" aria-controls="simulation">Source plot</button>
             <button id="copyright-tab" role="tab" aria-controls="copyright">Copyright</button>
           </div>
         </header>
         <div class="project-art">
-          <img class="route" data-panel="overview" src="./assets/atlas-route.svg" alt="Illustration of a route through waypoints around obstacles" loading="lazy">
+          <figure class="sim" data-panel="overview" aria-label="LSS-01 simulation">
+            <a class="fallback" href="./assets/Figure_1.png"><img src="./assets/Figure_1.png" alt="Recorded LSS-01 trajectory and obstacles"></a>
+            <div class="sim-ui" hidden>
+              <div class="mode" role="group" aria-label="Navigation mode">
+                <button aria-pressed="true">Replay</button><button aria-pressed="false">Sandbox</button>
+                <div class="key"><span>USV track</span><span>Fixed</span><span>Moving</span></div>
+                <button class="reset" title="Restart" aria-label="Restart"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button>
+              </div>
+              <div class="basin">
+                <svg class="plot-map" viewBox="-2 -1 54 35" role="img" aria-label="Recorded USV trajectory from start to goal via an intermediate waypoint, with six fixed obstacles and two moving obstacles"></svg>
+              </div>
+              <div class="playback">
+                <button class="run-play" aria-label="Pause run"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path class="pause" d="M8 6v12m8-12v12"/><path class="play" d="M7 5v14l12-7Z"/></svg></button>
+                <input type="range" min="0" max="44.5" value="0" step=".1" aria-label="Simulation time in seconds">
+                <output aria-live="off" class="elapsed"></output><button class="rate" aria-label="Change playback speed">2×</button>
+              </div>
+              <div class="readout"><span></span><span></span><span></span></div>
+              <p class="instruction" aria-live="polite"></p>
+            </div>
+          </figure>
           <a class="project-figure plot" data-panel="simulation" href="./assets/Figure_1.png" target="_blank" rel="noreferrer" inert>
             <img src="./assets/Figure_1.png" alt="Open the full plot of a sample simulation run showing waypoints and moving obstacles" width="810" height="634">
             <span>Sample run <svg class="icon" aria-hidden="true"><use href="#external"/></svg></span>
@@ -151,12 +171,12 @@
         <div class="project-body">
           <div class="panels">
             <div id="overview">
-              <p>I developed a navigation system for the LSS-01 unmanned surface vehicle. It uses reinforcement learning to adjust how the vehicle plans routes and responds to obstacles.</p>
-              <p>I used Deep Deterministic Policy Gradient (DDPG) to tune the planners in simulation. In field trials, the LSS-01 reached its waypoints while avoiding stationary and moving obstacles.</p>
+              <p>I used reinforcement learning (DDPG) to tune how the LSS-01 unmanned surface vehicle plans a route with Lazy Theta* and avoids moving obstacles with a Safe Artificial Potential Field.</p>
+              <p>The replay shows one simulated run across a 50 × 33 m course. The boat covered <strong>51.2 m in 44.5 seconds</strong>. In field trials, it reached its waypoints while avoiding fixed and moving obstacles.</p>
             </div>
             <div id="simulation">
               <p>In a four-degree-of-freedom simulation, DDPG tuned the heuristic and clearance weights for Lazy Theta*, plus attraction, repulsion and safe distance for the local planner.</p>
-              <p>Compared with the best fixed settings, the route shortened from <strong>50.6 to 50.3 m</strong> and travel time fell from <strong>38.0 to 37.8 s</strong>. The plot shows a separate example run.</p>
+              <p>Compared with the best fixed settings, the route shortened from <strong>50.6 to 50.3 m</strong> and travel time fell from <strong>38.0 to 37.8 s</strong>. The plot and replay show a separate run with moving obstacles.</p>
               <noscript><a class="text-link" href="./assets/Figure_1.png">View sample simulation</a></noscript>
             </div>
             <div id="copyright">
@@ -165,17 +185,38 @@
               <noscript><a class="text-link" href="./assets/lss-01-copyright.png">View copyright QR code</a></noscript>
             </div>
           </div>
+          <p class="stack">DDPG · Lazy Theta* · SAPF</p>
           <a class="text-link" href="https://repository.its.ac.id/137491/" target="_blank" rel="noreferrer">Read the thesis at ITS <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
         </div>
       </article>
       <article class="project">
-        <div class="project-art"><img src="./assets/batik.svg" alt="Illustrated batik-inspired floral pattern" loading="lazy"></div>
-        <div>
-          <p class="date">Bangkit capstone · Nov – Dec 2024</p>
+        <header>
+          <p class="date"><span>Bangkit capstone</span> Nov – Dec 2024</p>
           <h3>JejakBatik</h3>
-          <p class="description">As the machine learning engineer on a six-person team, I prepared and augmented batik images. I trained an EfficientNetB0 classifier in TensorFlow that achieved <strong>85% validation accuracy across 26 pattern classes</strong>.</p>
+          <div class="evidence" hidden role="group" aria-label="JejakBatik visuals">
+            <button aria-pressed="true">Android scan</button><button aria-pressed="false">Training curves</button>
+          </div>
+        </header>
+        <figure class="capstone">
+          <div class="phones">
+            <a class="screens" href="./assets/jejakbatik-scan.png" target="_blank" rel="noreferrer" aria-label="Open all three Android screens">
+              <span class="device"><img loading="lazy" src="./assets/jejakbatik-scan.png" alt="JejakBatik camera input"></span>
+              <span class="device"><img loading="lazy" src="./assets/jejakbatik-scan.png" alt="Ondel-Ondel classification result"></span>
+              <span class="device"><img loading="lazy" src="./assets/jejakbatik-scan.png" alt="Saved scan history"></span>
+              <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
+            </a>
+            <a class="curves" href="./assets/jejakbatik-training.jpg" hidden target="_blank" rel="noreferrer">
+              <img loading="lazy" width="1600" height="726" src="./assets/jejakbatik-training.jpg" alt="Training and validation curves for model loss and accuracy during initial training and fine-tuning">
+              <svg class="icon" aria-hidden="true"><use href="#external"/></svg>
+            </a>
+          </div>
+          <noscript><a class="text-link" href="./assets/jejakbatik-training.jpg">View training curves</a></noscript>
+          <figcaption aria-live="polite">JejakBatik identifies the Ondel-Ondel motif, explains its origin and saves the scan to history.</figcaption>
+        </figure>
+        <div class="project-body">
+          <p class="description">As a machine learning engineer on a six-person team, I prepared and augmented batik images. I trained an EfficientNetB0 classifier in TensorFlow that achieved <strong>85% validation accuracy across 26 pattern classes</strong>.</p>
           <p class="description">I integrated the model into our Android app and tuned image preprocessing and caching so the app could identify batik patterns on the device.</p>
-          <p class="stack">TensorFlow · TensorFlow.js · OpenCV · EfficientNetB0</p>
+          <p class="stack">TensorFlow · EfficientNetB0 · Android</p>
           <a class="text-link" href="https://github.com/akhmdrdlo/JejakBatik-Capstone" target="_blank" rel="noreferrer">View on GitHub <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
         </div>
       </article>
