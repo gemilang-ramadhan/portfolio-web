@@ -1,0 +1,120 @@
+/* Portfolio foundations. Component breakpoints and media exceptions live in DESIGN.md. */
+:root {
+  --ink: #141922;
+  --body: #46505f;
+  --muted: #5d6675;
+  --blue: #2453da;
+  --blue-hover: #173ea9;
+  --paper: #fff;
+  --wash: #f4f7fb;
+  --line: #dfe3ea;
+  --line-strong: #c9d0dc;
+  --selection: #d6e4ff;
+
+  --sans: "DM Sans", Arial, sans-serif;
+  --mono: ui-monospace, monospace;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-name: 1.04;
+  --leading-heading: 1.2;
+  --leading-label: 1.35;
+  --leading-caption: 1.5;
+  --leading-body: 1.65;
+  --tracking-name: -.054em;
+  --tracking-title: -.05em;
+  --tracking-heading: -.035em;
+  --tracking-label: -.02em;
+  --text-name: min(5.4vw, 73px);
+  --text-section: clamp(32px, 3vw, 44px);
+  --text-subhead: clamp(24px, 2vw, 30px);
+  --text-project: clamp(24px, 2.25vw, 32px);
+  --text-job: 21px;
+  --text-brand: 22px;
+  --text-intro: clamp(18px, 1.45vw, 20px);
+  --text-lead: 18px;
+  --text-body: 16px;
+  --text-ui: 15px;
+  --text-meta: 14px;
+  --text-caption: 13px;
+  --text-small: 12px;
+  --text-contact: clamp(18px, 2.5vw, 32px);
+
+  --s-4: 4px;
+  --s-6: 6px;
+  --s-8: 8px;
+  --s-10: 10px;
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-20: 20px;
+  --s-24: 24px;
+  --s-28: 28px;
+  --s-32: 32px;
+  --s-36: 36px;
+  --s-40: 40px;
+  --s-48: 48px;
+  --s-56: 56px;
+  --s-64: 64px;
+
+  --page-width: 1160px;
+  --prose-width: 720px;
+  --intro-width: 28em;
+  --edge: min(7vw, 104px);
+  --header: 80px;
+  --space: clamp(var(--s-64), 6.5vw, 96px);
+  --gutter: clamp(var(--s-32), 4vw, var(--s-56));
+  --hero-space: clamp(var(--s-56), 6vw, 84px);
+  --group-space: var(--s-64);
+  --job-space: var(--s-36);
+  --nav-gap: clamp(var(--s-20), 3vw, var(--s-40));
+  --tab-gap: clamp(var(--s-20), 2.2vw, var(--s-32));
+
+  --rule: 1px;
+  --focus-width: 2px;
+  --focus-gap: var(--s-4);
+  --radius-control: 8px;
+  --radius-media: 12px;
+  --radius-project: 14px;
+  --radius-portrait: 16px;
+  --target: 44px;
+  --icon-sm: 16px;
+  --icon: 18px;
+  --icon-lg: 22px;
+  --brand-mark: 28px;
+  --company-mark: 56px;
+  --motion-fast: 180ms;
+}
+
+@media (max-width: 1100px) {
+  :root { --edge: 5vw; --text-name: 5.6vw }
+}
+@media (max-width: 900px) {
+  :root { --text-job: 19px }
+}
+@media (max-width: 800px) {
+  :root {
+    --edge: max(var(--s-20), 5vw);
+    --header: 68px;
+    --space: 52px;
+    --gutter: var(--s-24);
+    --group-space: var(--s-48);
+    --job-space: var(--s-28);
+    --text-brand: 20px;
+    --brand-mark: 24px;
+  }
+}
+@media (max-width: 680px) {
+  :root {
+    --text-name: 9vw;
+    --text-intro: var(--text-body);
+    --text-job: var(--text-lead);
+    --text-contact: 4.5vw;
+    --icon-lg: 20px;
+    --company-mark: 44px;
+    --radius-portrait: var(--radius-media);
+  }
+}
+@media (max-width: 370px) {
+  :root { --edge: var(--s-16) }
+}
