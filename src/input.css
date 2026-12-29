@@ -581,7 +581,10 @@ footer .icon { transform: rotate(180deg) }
 /* Intro stays in the top layer. The portfolio has no reserved player space. */
 html:has(#showcase[open]) { overflow: hidden }
 #showcase {
-  width: min(var(--film-width), 100% - 2 * var(--s-12), (100dvh - 2 * var(--target)) * 16 / 9);
+  /* Leave space below the picture for the persistent audio button. */
+  --sound-gap: var(--s-16);
+  --film-clearance: calc(var(--sound-gap) + var(--target) + max(var(--s-12), env(safe-area-inset-bottom)));
+  width: min(var(--film-width), 100% - 2 * var(--s-12), (100dvh - 2 * var(--film-clearance)) * 16 / 9);
   max-width: none;
   max-height: none;
   margin: auto;
@@ -594,7 +597,7 @@ html:has(#showcase[open]) { overflow: hidden }
 #showcase::backdrop { background: var(--film-scrim); backdrop-filter: blur(var(--s-8)) }
 .film { position: relative; border-radius: var(--radius-media); overflow: hidden; box-shadow: var(--film-shadow) }
 .film video { width: 100%; aspect-ratio: 16/9; background: var(--ink); cursor: pointer }
-#showcase button {
+.film-controls button {
   display: grid;
   place-items: center;
   flex: none;
@@ -602,8 +605,38 @@ html:has(#showcase[open]) { overflow: hidden }
   height: var(--target);
   border-radius: 50%;
 }
-#showcase button:focus-visible, .film-controls input:focus-visible { outline-offset: calc(-1 * var(--focus-width)) }
+.film-controls :focus-visible { outline-offset: calc(-1 * var(--focus-width)) }
 #showcase .icon { width: var(--icon-lg); height: var(--icon-lg) }
+
+.film-audio {
+  position: absolute;
+  top: calc(100% + var(--sound-gap));
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: max-content;
+  min-height: var(--target);
+  padding-inline: var(--s-20);
+  border-radius: calc(var(--target) / 2);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--film-shadow);
+}
+/* Size the button to the wider label so its tap target never shifts. */
+.film-audio span {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-10);
+}
+.film-audio[data-muted] .audio-mute,
+.film-audio:not([data-muted]) .audio-enable { visibility: hidden }
+.film-audio .icon { color: var(--blue) }
+.film-audio:hover { color: var(--blue-hover); background: var(--wash) }
+.film-audio:focus-visible { outline-color: var(--paper) }
 
 .film-controls {
   position: absolute;
@@ -611,7 +644,7 @@ html:has(#showcase[open]) { overflow: hidden }
   display: flex;
   align-items: center;
   gap: var(--s-8);
-  padding: 0 var(--s-12) var(--s-8);
+  padding: 0 var(--s-24) var(--s-8) var(--s-12);
   color: var(--paper);
   transition: opacity var(--motion-fast) ease;
 }
@@ -656,7 +689,7 @@ html:has(#showcase[open]) { overflow: hidden }
   .film-idle .film-controls:hover:not(:has(:focus-visible, :active)) { opacity: 1; pointer-events: auto }
 }
 @media (max-width: 680px) {
-  .film-controls { padding: 0 var(--s-4); gap: var(--s-4) }
+  .film-controls { padding: 0 var(--s-16) 0 var(--s-4); gap: var(--s-4) }
   /* Lower the visible controls without shrinking their touch targets. */
   .film-controls::before { top: 0 }
   .film-controls button, .film-controls .film-time { padding-top: var(--s-16) }

@@ -145,7 +145,7 @@ function introducePortfolio() {
   if (!dialog.showModal || !video.canPlayType('video/mp4')) return;
 
   const play = dialog.querySelector('.film-toggle');
-  const sound = dialog.querySelector('.film-sound');
+  const audioButton = dialog.querySelector('.film-audio');
   const seek = dialog.querySelector('input');
   const time = dialog.querySelector('.film-time');
 
@@ -188,6 +188,9 @@ function introducePortfolio() {
   video.addEventListener('timeupdate', updateTime);
   let mutedByAutoplay = false;
   let introGain;
+  function isSilent() {
+    return video.muted || video.volume === 0;
+  }
   function fadeInSound() {
     mutedByAutoplay = false;
     // Web Audio ramps smoothly even on phones with hardware-only media volume.
@@ -210,15 +213,12 @@ function introducePortfolio() {
       gain.linearRampToValueAtTime(1, now + 0.8);
       context.resume();
     }
+    if (video.volume === 0) video.volume = 1;
     video.muted = false;
-    if (video.paused) togglePlayback();
     showControls();
   }
   function updateSound() {
-    sound.setAttribute('aria-label', video.muted ? 'Unmute introduction' : 'Mute introduction');
-    sound.querySelector('.film-waves').setAttribute('d', video.muted
-      ? 'm16 10 5 5m0-5-5 5'
-      : 'M16 8q4 4 0 8M19 5q7 7 0 14');
+    audioButton.toggleAttribute('data-muted', isSilent());
   }
   video.addEventListener('volumechange', updateSound);
   video.addEventListener('ended', () => dialog.close());
@@ -228,14 +228,16 @@ function introducePortfolio() {
   });
   dialog.addEventListener('input', showControls);
   video.addEventListener('click', event => {
-    if (mutedByAutoplay && video.muted) fadeInSound();
-    else if (dialog.classList.contains('film-idle') && event.pointerType !== 'mouse') showControls();
+    if (mutedByAutoplay && video.muted) {
+      fadeInSound();
+      if (video.paused) togglePlayback();
+    } else if (dialog.classList.contains('film-idle') && event.pointerType !== 'mouse') showControls();
     else togglePlayback();
   });
   play.addEventListener('click', togglePlayback);
-  sound.addEventListener('click', () => {
-    mutedByAutoplay = false;
-    video.muted = !video.muted;
+  audioButton.addEventListener('click', () => {
+    if (isSilent()) fadeInSound();
+    else video.muted = true;
   });
   // Let the decoder finish each seek before applying the latest slider position.
   seek.addEventListener('input', () => {

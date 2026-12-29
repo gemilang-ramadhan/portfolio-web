@@ -51,13 +51,13 @@ test('the first visit plays with audio and respects the mute button', async ({ p
   const video = page.locator('video');
   await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0);
   await expect(video).toHaveJSProperty('muted', false);
-  await page.getByRole('button', { name: 'Mute introduction', exact: true }).click();
+  await page.getByRole('button', { name: 'Mute', exact: true }).click();
   await expect(video).toHaveJSProperty('muted', true);
   await expect(video).toHaveJSProperty('paused', false);
   await page.keyboard.press('Escape');
   await page.locator('.film-replay').click();
   await expect(video).toHaveJSProperty('muted', false);
-  await expect(page.locator('.film-sound')).toHaveAccessibleName('Mute introduction');
+  await expect(page.locator('.film-audio')).toHaveAccessibleName('Mute');
 });
 
 test('blocked storage and autoplay leave manual play and dismissal usable', async ({ page }) => {
@@ -101,6 +101,50 @@ async function visitWithSoundBlocked(page) {
   await page.goto('/');
 }
 
+test('the only audio button stays below the picture and tracks mute and volume', async ({ page, isMobile }) => {
+  await visitWithSoundBlocked(page);
+  const video = page.locator('video');
+  await expect(page.locator('.film-controls button')).toHaveCount(1);
+  await expect(page.locator('.film-controls button')).toHaveClass('film-toggle');
+  const action = page.locator('.film-audio');
+  await expect(action).toHaveAccessibleName('Sound on');
+  await expect(page.locator('.film-controls')).toHaveCSS('opacity', '0');
+  await expect(action).toBeInViewport({ ratio: 1 });
+  const frame = await video.boundingBox();
+  const button = await action.boundingBox();
+  expect(button.y).toBeGreaterThan(frame.y + frame.height);
+  expect(button.height).toBeGreaterThanOrEqual(44);
+  const elapsed = await video.evaluate(v => v.currentTime);
+  if (isMobile) await action.tap();
+  else await action.click();
+  await expect(action).toHaveAccessibleName('Mute');
+  expect(await action.boundingBox()).toEqual(button);
+  await expect(video).toHaveJSProperty('muted', false);
+  await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(elapsed);
+  expect(await video.boundingBox()).toEqual(frame);
+
+  if (isMobile) await action.tap();
+  else await action.click();
+  await expect(action).toHaveAccessibleName('Sound on');
+  await expect(video).toHaveJSProperty('muted', true);
+  await expect(video).toHaveJSProperty('paused', false);
+  await page.locator('.film-toggle').click();
+  await action.press('Enter');
+  await expect(action).toHaveAccessibleName('Mute');
+  await expect(action).toBeFocused();
+  await action.press('Space');
+  await expect(action).toHaveAccessibleName('Sound on');
+  await expect(action).toBeFocused();
+  await action.click();
+  await expect(action).toHaveAccessibleName('Mute');
+  await expect(video).toHaveJSProperty('paused', true);
+  await video.evaluate(v => { v.volume = 0; });
+  await expect(action).toHaveAccessibleName('Sound on');
+  await action.click();
+  await expect(action).toHaveAccessibleName('Mute');
+  await expect(video).toHaveJSProperty('volume', 1);
+});
+
 test('first picture tap fades in blocked audio without pausing and later taps respect manual mute', async ({ page, isMobile }) => {
   await page.addInitScript(() => {
     const createGain = AudioContext.prototype.createGain;
@@ -120,10 +164,11 @@ test('first picture tap fades in blocked audio without pausing and later taps re
   await tap();
   await expect(video).toHaveJSProperty('paused', false);
   await expect(video).toHaveJSProperty('muted', false);
+  await expect(page.locator('.film-audio')).toHaveAccessibleName('Mute');
   await page.waitForFunction(() => window.introGain?.value > 0 && window.introGain.value < 1, null, { timeout: 2000 });
   await expect.poll(() => page.evaluate(() => window.introGain.value)).toBe(1);
   expect(await video.evaluate(v => v.currentTime)).toBeGreaterThan(start);
-  await page.locator('.film-sound').click();
+  await page.locator('.film-audio').click();
   await tap();
   await expect(video).toHaveJSProperty('paused', true);
   await tap();
@@ -141,7 +186,7 @@ test('muted inline playback, sound, pause, seeking and automatic close', async (
   await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0);
   await page.getByRole('button', {name: 'Pause introduction'}).click();
   await expect(video).toHaveJSProperty('paused', true);
-  await page.getByRole('button', {name: 'Unmute introduction'}).click();
+  await page.getByRole('button', {name: 'Sound on'}).click();
   await expect(video).toHaveJSProperty('muted', false);
   const slider = page.getByRole('slider', {name: 'Introduction timeline'});
   await slider.press('End');
@@ -192,7 +237,7 @@ test('replay starts fresh, preserves scroll and releases media on every close', 
     await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0);
     expect(await video.evaluate(v => v.currentTime)).toBeLessThan(5);
     await expect(video).toHaveJSProperty('muted', false);
-    await page.getByRole('button', { name: 'Mute introduction', exact: true }).click();
+    await page.getByRole('button', { name: 'Mute', exact: true }).click();
     await expect(video).toHaveJSProperty('muted', true);
     await video.evaluate(v => { v.currentTime = 12; });
     await page.keyboard.press('Escape');
