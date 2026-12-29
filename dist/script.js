@@ -136,12 +136,11 @@ evidence.querySelectorAll('button').forEach(
     }),
 );
 
-// Keep the media unloaded until first entry or an explicit replay.
+// Direct section links leave the media unloaded until an explicit replay.
 function introducePortfolio() {
   const dialog = document.querySelector('#showcase');
   const video = dialog.querySelector('video');
   const replay = document.querySelector('.film-replay');
-  const key = 'portfolio.introSeen';
   if (!dialog.showModal || !video.canPlayType('video/mp4')) return;
 
   const play = dialog.querySelector('.film-toggle');
@@ -284,7 +283,6 @@ function introducePortfolio() {
     video.muted = false;
     updateSound();
     dialog.showModal();
-    try { localStorage.setItem(key, '1'); } catch { /* No persistent storage available. */ }
     if (!autoplay) return;
 
     try {
@@ -339,11 +337,6 @@ function introducePortfolio() {
   }, { passive: true });
   replay.addEventListener('click', () => openFilm(true));
   if (location.hash) return;
-  try {
-    if (localStorage.getItem(key) && !new URLSearchParams(location.search).has('intro')) return;
-  } catch {
-    // Storage can be disabled in a private browsing context.
-  }
   openFilm(!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData);
 }
 introducePortfolio();

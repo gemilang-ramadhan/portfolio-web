@@ -6,7 +6,7 @@ test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
 });
 
-test('reduced motion shows a poster, backdrop dismisses it and return visits fetch no film', async ({ page, isMobile }) => {
+test('reduced motion shows the poster on entry and reload without fetching the movie', async ({ page, isMobile }) => {
   const media = [];
   page.on('request', req => {
     if (req.url().includes('/showcase.')) media.push(req.url());
@@ -30,12 +30,26 @@ test('reduced motion shows a poster, backdrop dismisses it and return visits fet
   await expect(page.locator('.skip-link')).toBeFocused();
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
   await page.reload();
-  await expect(dialog).toBeHidden();
-  expect(media).toHaveLength(1);
-  await page.goto('/?intro');
   await expect(dialog).toBeVisible();
+  await expect(page.locator('video')).toHaveJSProperty('paused', true);
+  expect(media.every(url => url.endsWith('/showcase.jpg'))).toBe(true);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+});
+
+test('the intro plays on return and refresh even with the old seen flag', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => localStorage.setItem('portfolio.introSeen', '1'));
+  const dialog = page.getByRole('dialog');
+  const video = page.locator('video');
+  await page.goto('/');
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.reload();
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0);
 });
 
 test('links to sections bypass the player', async ({ page }) => {
@@ -246,8 +260,11 @@ test('replay starts fresh, preserves scroll and releases media on every close', 
     expect(await page.evaluate(() => scrollY)).toBe(scroll);
   }
   await page.reload();
+  await expect(dialog).toBeVisible();
+  await expect(video).toHaveJSProperty('paused', true);
+  await page.keyboard.press('Escape');
   await expect(video).not.toHaveAttribute('src');
-  await expect(page.locator('.film-replay')).toBeInViewport();
+  await expect(replay).toBeInViewport();
 });
 
 test('the replay button clears the job copy and the footer link', async ({ page, isMobile }) => {

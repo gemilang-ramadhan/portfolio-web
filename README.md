@@ -18,9 +18,9 @@ From the repository root use Node 22 and npm. After `npm ci`, install the Playwr
 
 [Playwright checks](tests/portfolio.spec.js) cover navigation, résumé links, LSS-01, JejakBatik and JavaScript-disabled access in mobile and desktop Chromium. Use `npm test -- --project=mobile` for one viewport. For page edits also follow the visual checks in [DESIGN.md](DESIGN.md). GitHub Actions checks for changes in `dist/` after rebuilding a clean checkout, so include regenerated bundles with source changes.
 
-### First-visit introduction
+### Homepage introduction
 
-The [player](dist/script.js) loads the [showcase](dist/assets/showcase.mp4) on a first home visit. It remembers the visit using `portfolio.introSeen` in local storage. The floating Play intro video button opens the film from the start without leaving the current section. Use `/?intro` to preview first entry or `/#home` to go straight to the page. The static host must support MP4 byte ranges for seeking. Use `npm run preview` for local playback.
+The [player](dist/script.js) loads the [showcase](dist/assets/showcase.mp4) on every homepage visit and refresh. Dismissing the film lasts until the page is loaded again. The floating Play intro video button opens the film from the start without leaving the current section. Use `/` to preview the intro or `/#home` to go straight to the page. The static host must support MP4 byte ranges for seeking. Use `npm run preview` for local playback.
 
 The [editable animation](reel/README.md) has its own dependencies. The normal site build leaves the rendered video and poster intact. Run `npm test -- tests/showcase.spec.js` for the [player checks](tests/showcase.spec.js).
 
