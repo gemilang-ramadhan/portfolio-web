@@ -25,11 +25,24 @@ header.addEventListener('focusout', event => {
 });
 matchMedia('(min-width: 801px)').addEventListener('change', () => setMenu(false));
 
+// Scope smooth scrolling to the browser's default action for an in-page link.
+// Initial fragments, history restoration and focus changes should land immediately.
+document.addEventListener('click', event => {
+  if (!event.target.closest('a[href^="#"]') || event.defaultPrevented) return;
+  const root = document.documentElement;
+  root.classList.add('smooth-nav');
+  requestAnimationFrame(() => root.classList.remove('smooth-nav'));
+});
+
 let active;
 function updateHeader() {
   const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-  const section = atEnd ? sections.at(-1) :
-    sections.findLast(item => item.getBoundingClientRect().top < innerHeight * .35);
+  // On tall screens the last two links can lead to the same scroll position.
+  const previous = sections.at(-2);
+  const section = atEnd
+    ? (location.hash === '#' + previous.id && previous.getBoundingClientRect().top >= header.offsetHeight - 1
+      ? previous : sections.at(-1))
+    : sections.findLast(item => item.getBoundingClientRect().top < innerHeight * .35);
   if (section === active) return;
   active = section;
   for (const link of navLinks) {
@@ -39,6 +52,7 @@ function updateHeader() {
 }
 window.addEventListener('scroll', updateHeader, { passive: true });
 window.addEventListener('resize', updateHeader);
+window.addEventListener('hashchange', updateHeader);
 updateHeader();
 document.querySelector('#year').textContent = new Date().getFullYear();
 
@@ -100,7 +114,7 @@ selectProjectTab(tabs[0]);
 tabList.hidden = false;
 
 // Only animate blocks that start below the fold, once on first entry.
-if ('IntersectionObserver' in window) {
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const reveals = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -304,18 +318,45 @@ function introducePortfolio() {
     }
   }
 
-  // In a narrow gutter, keep the opening view clear of the first job's text.
-  // Tuck the disc away while reading down and return it on an upward scroll.
+  // On small screens the disc shares horizontal space with page controls.
   const firstCopy = document.querySelector('.job-copy');
+  const heroCopy = document.querySelector('.hero-copy');
+  const portrait = document.querySelector('.portrait');
+  const protectedAreas = [...document.querySelectorAll(
+    '.hero-copy, .portrait, .job-copy, .project-tabs, .evidence, .mode, .plot-map, .playback, .project-figure, .phones, .field-notes a, .email, .directory'
+  )];
   let previousY = scrollY;
   let inGutter = false;
+  function coversContent() {
+    const disc = replay.getBoundingClientRect();
+    return protectedAreas.some(area => {
+      if (area.closest('[inert]')) return false;
+      const box = area.getBoundingClientRect();
+      return box.right > disc.left && box.top < disc.bottom && box.bottom > disc.top;
+    });
+  }
   function placeReplay() {
     if (dialog.open) return;
     const copy = firstCopy.getBoundingClientRect();
     inGutter = replay.offsetLeft >= copy.right;
-    replay.classList.remove('reading');
+    if (scrollY > 0 && !inGutter && scrollY + innerHeight < document.documentElement.scrollHeight - 2) {
+      // Mobile browser chrome also triggers resize during a downward scroll.
+      if (coversContent()) replay.classList.add('reading');
+      return;
+    }
+    replay.classList.remove('reading', 'by-portrait');
     replay.style.removeProperty('--replay-lift');
-    if (!inGutter && scrollY <= 0 && copy.top < innerHeight) {
+    if (inGutter || scrollY > 0) return;
+    const photo = portrait.getBoundingClientRect();
+    const hero = heroCopy.getBoundingClientRect();
+    const stacked = photo.bottom <= hero.top;
+    if (replay.offsetTop < (stacked ? hero.bottom : photo.bottom)) {
+      const center = stacked ? photo.top + photo.height / 2 : (header.offsetHeight + photo.top) / 2;
+      replay.style.setProperty('--portrait-center', center + 'px');
+      replay.classList.add('by-portrait');
+      return;
+    }
+    if (copy.top < innerHeight) {
       replay.style.setProperty('--replay-lift', 'calc(' + (innerHeight - copy.top) + 'px + var(--replay-edge))');
     }
   }
@@ -328,9 +369,15 @@ function introducePortfolio() {
     if (!dialog.open && !inGutter) {
       if (scrollY <= 0) placeReplay();
       else {
-        replay.style.removeProperty('--replay-lift');
         const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-        replay.classList.toggle('reading', !atEnd && scrollY > previousY);
+        if (previousY <= 0) replay.style.removeProperty('--replay-lift');
+        if (!atEnd && scrollY > previousY) {
+          // Fade out beside the portrait before returning to the lower corner.
+          replay.classList.add('reading');
+        } else {
+          replay.classList.remove('by-portrait');
+          replay.classList.toggle('reading', !atEnd && coversContent());
+        }
       }
     }
     previousY = scrollY;

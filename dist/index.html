@@ -36,7 +36,10 @@
     <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
   </svg>
   <dialog id="showcase" aria-label="Gemilang’s video introduction" aria-describedby="showcase-summary">
-    <p class="sr-only" tabindex="-1" autofocus>Tap outside the video or press Escape to close.</p>
+    <p class="film-hint" tabindex="-1" autofocus>
+      <span>Click outside or press Esc to close</span>
+      <span>Tap outside to close</span>
+    </p>
     <p id="showcase-summary" class="sr-only">My app reviewed over 60,000 installation photos. Each batch of nine took under 15 seconds. I’m Gemilang Ramadhan, a data analyst intern at Huawei in Jakarta. I automate network quality reports with SQL Server and Python. I trained the JejakBatik classifier to recognize 26 batik patterns with TensorFlow and built a route planner for LSS-01. The animation shows its simulated 51.2-metre route. The soundtrack has music and sound effects only.</p>
     <div class="film">
       <video width="1600" height="900" playsinline preload="none" aria-label="Gemilang’s projects and skills"></video>
@@ -112,7 +115,9 @@
         </div>
       </div>
       <figure class="portrait">
-        <img src="./assets/my_icon.png" width="993" height="1358" fetchpriority="high" alt="Muhammad Gemilang Ramadhan">
+        <img src="./assets/my_icon.png" srcset="./assets/my_icon-288.webp 288w, ./assets/my_icon-696.webp 696w"
+             sizes="(max-width: 370px) 80px, (max-width: 680px) 96px, (max-width: 1100px) 28.8vw, min(25.8vw, 348px)"
+             width="993" height="1358" fetchpriority="high" alt="Muhammad Gemilang Ramadhan">
         <figcaption>
           <span><svg class="icon" aria-hidden="true"><use href="#pin"/></svg>Jakarta, Indonesia</span>
           <span id="local-time" hidden><svg class="icon" aria-hidden="true"><use href="#clock"/></svg><time></time></span>
@@ -153,7 +158,7 @@
       </article>
       <article class="job">
         <header>
-          <span class="company anargya" aria-hidden="true"><img src="./assets/anargya-logo.png" width="2700" height="2700" alt=""></span>
+          <span class="company anargya" aria-hidden="true"><img src="./assets/anargya-logo.webp" width="192" height="192" alt="" loading="lazy"></span>
           <div>
             <h3>Web Developer &amp; Designer</h3>
             <p class="employer">Anargya ITS EV Team · Surabaya</p>
@@ -200,7 +205,7 @@
           </figure>
           <a class="project-figure plot" data-panel="simulation" href="./assets/Figure_1.png" target="_blank" rel="noreferrer" inert>
             <img src="./assets/Figure_1.png" alt="Open the full plot of a sample simulation run showing waypoints and moving obstacles" width="810" height="634">
-            <span>Sample run <svg class="icon" aria-hidden="true"><use href="#external"/></svg></span>
+            <span>Full-size plot <svg class="icon" aria-hidden="true"><use href="#external"/></svg></span>
           </a>
           <a class="project-figure" data-panel="copyright" href="./assets/lss-01-copyright.png" target="_blank" rel="noreferrer" inert>
             <img src="./assets/lss-01-copyright.png" alt="Open the full-size QR code for LSS-01 copyright registration 001553930" width="408" height="411">

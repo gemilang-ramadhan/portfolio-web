@@ -29,6 +29,7 @@ const distances = [0];
 for (let i = 1; i < samples.length; i++)
   distances.push(distances[i - 1] + length(samples[i], samples[i - 1]));
 const root = document.querySelector('.sim');
+const film = document.querySelector('#showcase');
 const map = root.querySelector('.plot-map');
 const slider = root.querySelector('input');
 const play = root.querySelector('.run-play');
@@ -78,6 +79,7 @@ const vessel = map.querySelector('.vessel'),
 const movers = map.querySelectorAll('.moving');
 const goal = map.querySelector('.goal');
 const routeText = points(samples);
+const routeLength = distances.at(-1);
 
 let seconds = 0,
   sandbox = false,
@@ -90,6 +92,9 @@ let position, heading, path, history, travelled, renderVessel;
 const speedAt = (i) =>
   length(samples[Math.max(0, i - 1)], samples[Math.min(i + 1, samples.length - 1)]) /
   (i > 0 && i < samples.length - 1 ? 0.2 : 0.1);
+function writeValue(node, value) {
+  if (node.textContent !== value) node.textContent = value;
+}
 function draw() {
   let velocity;
   if (!sandbox) {
@@ -101,7 +106,8 @@ function draw() {
     heading = k === 0 ? Math.atan2(samples[2][1] - y, samples[2][0] - x) : Math.atan2(v - y, u - x);
     travelled = distances[k] + f * (distances[k + 1] - distances[k]);
     velocity = speedAt(Math.round(seconds * 10));
-    trail.setAttribute('points', points([...samples.slice(0, k + 1), position]));
+    // Reveal the recorded polyline by distance instead of rebuilding it every frame.
+    trail.setAttribute('stroke-dasharray', travelled + ' ' + routeLength);
     movers.forEach((m, i) =>
       m.setAttribute(
         'transform',
@@ -109,18 +115,18 @@ function draw() {
       ),
     );
     slider.value = seconds;
-    elapsed.textContent = seconds.toFixed(1) + ' / ' + end + ' s';
+    writeValue(elapsed, seconds.toFixed(1) + ' / ' + end + ' s');
   } else {
     velocity = path.length ? 1.5 : 0;
     trail.setAttribute('points', points([...history, position]));
     planned.setAttribute('points', points([position, ...path]));
-    elapsed.textContent = seconds.toFixed(1) + ' s';
+    writeValue(elapsed, seconds.toFixed(1) + ' s');
   }
   vessel.setAttribute('transform', pin(...position) + ' rotate(' + (-heading * 180) / Math.PI + ')');
   renderVessel?.(position, heading, travelled, velocity);
-  readout[0].textContent = travelled.toFixed(1) + ' m';
-  readout[1].textContent = velocity.toFixed(2) + ' m/s';
-  readout[2].textContent = position.map((x) => x.toFixed(1)).join(', ');
+  writeValue(readout[0], travelled.toFixed(1) + ' m');
+  writeValue(readout[1], velocity.toFixed(2) + ' m/s');
+  writeValue(readout[2], position.map((x) => x.toFixed(1)).join(', '));
 }
 function advance(dt) {
   const next = path[0];
@@ -136,9 +142,12 @@ function advance(dt) {
     if (!path.length) label.textContent = 'Waypoint reached. Tap the grid for a new route.';
   }
 }
+function canAnimate() {
+  return running && visible && !root.inert && !film.open && !document.hidden;
+}
 function update(now) {
   frame = 0;
-  if (!running || !visible || root.inert || document.hidden) return;
+  if (!canAnimate()) return;
   const dt = last === null ? 0 : Math.min(0.12, (now - last) / 1000) * speed;
   last = now;
   if (sandbox) advance(dt);
@@ -153,7 +162,7 @@ function setPlaying(on) {
   play.setAttribute('aria-label', on ? 'Pause run' : 'Play run');
   if (frame) cancelAnimationFrame(frame);
   frame = 0;
-  if (running && visible && !root.inert && !document.hidden) {
+  if (canAnimate()) {
     // Start each run from its first frame timestamp, which can predate the play event.
     last = null;
     frame = requestAnimationFrame(update);
@@ -168,6 +177,8 @@ function reset() {
   path = [];
   goal.setAttribute('transform', pin(48, 13));
   planned.setAttribute('points', routeText);
+  if (sandbox) trail.removeAttribute('stroke-dasharray');
+  else trail.setAttribute('points', routeText);
   label.textContent = sandbox
     ? 'Tap the grid to set a waypoint. Simplified planner with fixed obstacles only.'
     : 'Recorded simulation · Dashed path shows the remaining track. Speed is estimated from positions.';
@@ -255,7 +266,9 @@ const preload = new IntersectionObserver(async ([entry]) => {
 }, { rootMargin: '400px' });
 preload.observe(root);
 const refresh = () => setPlaying(running);
-new MutationObserver(refresh).observe(root, { attributes: true, attributeFilter: ['inert'] });
+const visibility = new MutationObserver(refresh);
+visibility.observe(root, { attributeFilter: ['inert'] });
+visibility.observe(film, { attributeFilter: ['open'] });
 document.addEventListener('visibilitychange', refresh);
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;

@@ -283,3 +283,54 @@ test('the replay button clears the job copy and the footer link', async ({ page,
   const link = await page.locator('footer a').boundingBox();
   expect(link.x + link.width).toBeLessThan(button.x);
 });
+
+test('the replay button leaves Email and simulation controls clickable on short and narrow screens', async ({ page }) => {
+  // A Playwright click can auto-scroll an obstructed control out from under the disc.
+  const reachable = locator => locator.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/#home');
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('.film-replay')).toBeInViewport({ ratio: 1 });
+  expect(await reachable(page.locator('.socials [aria-label="Email"]'))).toBe(true);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const replay = page.locator('.film-replay');
+  await page.locator('.sim').evaluate(el => el.scrollIntoView());
+  await expect(replay).toHaveCSS('opacity', '0');
+  await page.setViewportSize({ width: 390, height: 744 });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+  await expect(replay).toHaveCSS('opacity', '0');
+  for (const selector of ['.rate', '.reset']) {
+    const control = page.locator(selector);
+    // Scroll up until the button is exactly under the normal disc position.
+    await control.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await control.evaluate(el => {
+      const disc = document.querySelector('.film-replay').getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      window.scrollBy(0, box.y + box.height / 2 - disc.y - disc.height / 2);
+    });
+    await expect.poll(() => reachable(control)).toBe(true);
+  }
+});
+
+test('LSS-01 freezes under the film and resumes only if playing', async ({ page }) => {
+  await page.goto('/#work');
+  const replay = page.locator('.film-replay');
+  const video = page.locator('#showcase video');
+  const elapsed = page.locator('.elapsed');
+  await page.getByRole('button', { name: 'Play run' }).click();
+  for (const playing of [true, false]) {
+    if (!playing) await page.getByRole('button', { name: 'Pause run' }).click();
+    await replay.press('Enter');
+    await expect(page.locator('#showcase')).toBeVisible();
+    const before = await elapsed.textContent();
+    await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0.25);
+    expect(await elapsed.textContent()).toBe(before);
+    await page.keyboard.press('Escape');
+    if (playing) await expect(elapsed).not.toHaveText(before);
+    else await expect(page.getByRole('button', { name: 'Play run' })).toBeVisible();
+  }
+});

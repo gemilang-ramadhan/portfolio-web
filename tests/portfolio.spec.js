@@ -101,6 +101,29 @@ test('LSS-01 reduced motion, replay telemetry and keyboard sandbox routing', asy
   await expect(slider).toHaveValue('0');
 });
 
+test('LSS-01 keeps its slider and readouts still as the digits change', async ({ page }) => {
+  const slider = page.locator('.playback input');
+  const positions = () => page.locator('.playback input, .readout span').evaluateAll(nodes =>
+    nodes.map(node => {
+      const { x, width } = node.getBoundingClientRect();
+      return [x, width];
+    }));
+  await page.evaluate(() => document.fonts.ready);
+  await slider.press('Home');
+  const start = await positions();
+  await slider.press('End');
+  expect(await positions()).toEqual(start);
+});
+
+test('Community and Contact can share the last screen without losing the selected link', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 1366 });
+  for (const id of ['community', 'contact', 'community']) {
+    const link = page.locator('.desktop-nav a[href="#' + id + '"]');
+    await link.click();
+    await expect(link).toHaveAttribute('aria-current', 'location');
+  }
+});
+
 test('LSS-01 replay starts even when the first frame timestamp predates Play', async ({ page }) => {
   await page.getByRole('button', { name: 'Restart' }).click();
   await page.getByRole('button', { name: 'Play run' }).evaluate(button => {
@@ -149,6 +172,13 @@ test.describe('without JavaScript', () => {
 
 test.describe('with motion enabled', () => {
   test.use({ reducedMotion: 'no-preference' });
+  test('direct project links land without animating through earlier sections', async ({ page }) => {
+    await page.goto('/?direct#work');
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const heading = await page.locator('#work h2').boundingBox();
+    expect(heading.y).toBeLessThan(page.viewportSize().height / 2);
+  });
+
   test('LSS-01 plays with the SVG boat when the optional vessel bundle fails', async ({ page }) => {
     const blocked = page.waitForEvent('requestfailed', req => req.url().endsWith('/vessel.js'));
     await page.route('**/vessel.js', route => route.abort());

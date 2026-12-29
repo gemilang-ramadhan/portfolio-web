@@ -28,10 +28,7 @@
   font-display: swap;
 }
 
-:root {
-  scroll-behavior: smooth;
-  scroll-padding-top: var(--header);
-}
+:root { scroll-padding-top: var(--header) }
 body { background: var(--paper); color: var(--ink); font: var(--weight-regular) var(--text-body)/var(--leading-body) var(--sans); -webkit-font-smoothing: antialiased }
 ::selection { color: var(--ink); background: var(--selection) }
 [hidden] { display: none !important }
@@ -56,7 +53,7 @@ strong, h2, h3, h4 { font-weight: var(--weight-semibold) }
 h2, h3, h4 { line-height: var(--leading-heading); text-wrap: balance }
 h2 { font-size: var(--text-section); letter-spacing: var(--tracking-title) }
 h3 { font-size: var(--text-subhead); letter-spacing: var(--tracking-heading) }
-h4 { font-size: var(--text-lead); letter-spacing: var(--tracking-label) }
+h4 { font-size: var(--text-lead); letter-spacing: var(--tracking-label); line-height: var(--leading-label) }
 .text-link, .directory a, footer a, .email, .nav-resume, .primary, .wordmark, .field-notes small {
   display: inline-flex;
   align-items: center;
@@ -99,6 +96,7 @@ h4 { font-size: var(--text-lead); letter-spacing: var(--tracking-label) }
   background: var(--paper);
   padding: 0 var(--edge) var(--s-20);
   overflow: auto;
+  overscroll-behavior: contain;
   max-height: calc(100dvh - var(--header));
   box-shadow: 0 var(--s-16) var(--s-20) #1118260a;
   border-bottom: var(--rule) solid var(--line);
@@ -404,6 +402,8 @@ time { font-variant-numeric: tabular-nums }
 .plot-map .axis text { font-size: 1.14px; fill: var(--map-axis) }
 .trail { filter: drop-shadow(0 0 .22px #64eaff) }
 .playback { font: var(--text-small) var(--mono); font-variant-numeric: tabular-nums; color: #d0eaff }
+/* Reserve the full "44.5 / 44.5 s" so dragging past 10 s keeps the same track. */
+.sim:not(.sandbox) .elapsed { flex: none; width: 13ch; white-space: nowrap; text-align: right }
 .playback button { font: var(--weight-semibold) var(--text-meta) var(--sans) }
 .run-play { border-radius: 50%; background: #8fe6f8; color: #051a27 }
 .run-play:hover { background: var(--paper); color: #051a27 }
@@ -413,8 +413,8 @@ time { font-variant-numeric: tabular-nums }
 .rate { margin-left: auto }
 .rate:hover { color: var(--map-accent) }
 .readout {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--s-8);
   padding-block: var(--s-12);
   margin-block: var(--s-8) var(--s-12);
@@ -423,6 +423,8 @@ time { font-variant-numeric: tabular-nums }
   font: var(--weight-medium) clamp(var(--text-meta), 1.25vw, var(--text-lead)) var(--sans);
   font-variant-numeric: tabular-nums;
 }
+.readout span:nth-child(2) { text-align: center }
+.readout span:last-child { text-align: right }
 .readout span::before {
   display: block;
   margin-bottom: var(--s-4);
@@ -541,6 +543,8 @@ footer .icon { transform: rotate(180deg) }
 }
 @media (max-width: 370px) {
   .nav-shell { gap: var(--s-10) }
+  .portrait { gap: var(--s-16) }
+  .portrait img { width: calc(var(--s-64) + var(--s-16)) }
   .primary { padding-inline: var(--s-10); font-size: var(--text-meta); gap: var(--s-6) }
   .socials::before { display: none }
   .actions { gap: var(--s-8) }
@@ -561,11 +565,19 @@ footer .icon { transform: rotate(180deg) }
   .menu-button { display: none }
 }
 @media (prefers-reduced-motion: no-preference) {
+  :root.smooth-nav { scroll-behavior: smooth }
+  .menu-button span { transition: transform var(--motion-fast) ease-out }
+  .mobile-menu:not([hidden]) { animation: menu-entry var(--motion-fast) ease-out }
+  :is(.primary, .nav-resume, .socials a, .film-audio, .run-play) .icon { transition: transform var(--motion-fast) ease-out }
+  :is(.primary, .nav-resume, .socials a, .film-audio, .run-play):active .icon { transform: scale(.9) }
   .project-tabs button, .evidence button { transition: color var(--motion-fast), border-color var(--motion-fast) }
-  .project-figure { transition: opacity 200ms ease, visibility 200ms }
-  .panels [role=tabpanel]:not([inert]) { animation: tab-entry 200ms ease-out }
+  .project-figure { transition: opacity var(--motion-fast) ease, visibility var(--motion-fast) }
+  .panels [role=tabpanel]:not([inert]), .phones a:not([hidden]) { animation: tab-entry var(--motion-fast) ease-out }
   .revealed { animation: scroll-entry 360ms ease-out }
 
+  @keyframes menu-entry {
+    from { opacity: 0; transform: translateY(calc(-1 * var(--s-8))) }
+  }
   @keyframes tab-entry {
     from { opacity: 0; transform: translateY(var(--s-4)) }
   }
@@ -595,7 +607,22 @@ html:has(#showcase[open]) { overflow: hidden }
 }
 #showcase:not([open]) { display: none }
 #showcase::backdrop { background: var(--film-scrim); backdrop-filter: blur(var(--s-8)) }
-.film { position: relative; border-radius: var(--radius-media); overflow: hidden; box-shadow: var(--film-shadow) }
+.film-hint {
+  position: absolute;
+  bottom: calc(100% + var(--sound-gap));
+  width: 100%;
+  text-align: center;
+  font-size: var(--text-meta);
+  color: var(--paper);
+  outline: none;
+  pointer-events: none;
+}
+.film-hint span:last-child { display: none }
+@media (pointer: coarse) {
+  .film-hint span:first-child { display: none }
+  .film-hint span:last-child { display: inline }
+}
+.film { container: film / inline-size; position: relative; border-radius: var(--radius-media); overflow: hidden; box-shadow: var(--film-shadow) }
 .film video { width: 100%; aspect-ratio: 16/9; background: var(--ink); cursor: pointer }
 .film-controls button {
   display: grid;
@@ -688,7 +715,8 @@ html:has(#showcase[open]) { overflow: hidden }
 @media (hover: hover) {
   .film-idle .film-controls:hover:not(:has(:focus-visible, :active)) { opacity: 1; pointer-events: auto }
 }
-@media (max-width: 680px) {
+/* Short landscape screens can also leave the picture narrower than the mobile breakpoint. */
+@container film (max-width: 680px) {
   .film-controls { padding: 0 var(--s-16) 0 var(--s-4); gap: var(--s-4) }
   /* Lower the visible controls without shrinking their touch targets. */
   .film-controls::before { top: 0 }
@@ -716,6 +744,11 @@ html:has(#showcase[open]) { overflow: hidden }
   box-shadow: 0 0 0 var(--focus-width) var(--paper), var(--replay-shadow);
 }
 .film-replay.reading:not(:focus-visible) { opacity: 0; pointer-events: none }
+.film-replay.by-portrait { top: calc(var(--portrait-center) - var(--replay-size) / 2); bottom: auto }
+@media (max-width: 370px), (min-width: 681px) {
+  .film-replay.by-portrait { --replay-size: var(--target) }
+  .film-replay.by-portrait svg { display: none }
+}
 .film-replay:hover { color: var(--paper); background: var(--blue-hover) }
 .film-replay svg { width: 100%; height: 100% }
 .film-replay::before, .film-replay::after {
@@ -736,7 +769,7 @@ body:has(.film-replay:not([hidden])) footer {
     transition: bottom var(--motion-fast), background-color var(--motion-fast), opacity var(--motion-fast);
   }
   .film-replay svg { animation: replay-turn 16s linear infinite }
-  .film-replay:is(:hover, :focus-visible) svg { animation-play-state: paused }
+  .film-replay:is(:hover, :focus-visible, .reading) svg { animation-play-state: paused }
   @keyframes replay-enter {
     from { opacity: 0; transform: translateY(var(--s-16)) scale(.65) }
   }
