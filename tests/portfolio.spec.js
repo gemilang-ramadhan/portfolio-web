@@ -101,6 +101,22 @@ test('LSS-01 reduced motion, replay telemetry and keyboard sandbox routing', asy
   await expect(slider).toHaveValue('0');
 });
 
+test('LSS-01 replay starts even when the first frame timestamp predates Play', async ({ page }) => {
+  await page.getByRole('button', { name: 'Restart' }).click();
+  await page.getByRole('button', { name: 'Play run' }).evaluate(button => {
+    // A busy browser can deliver an already timestamped frame after Play.
+    const request = window.requestAnimationFrame;
+    const earlier = performance.now() - 16;
+    window.requestAnimationFrame = callback => request.call(window, () => callback(earlier));
+    try {
+      button.click();
+    } finally {
+      window.requestAnimationFrame = request;
+    }
+  });
+  await expect.poll(async () => parseFloat(await page.locator('.elapsed').innerText())).toBeGreaterThan(0);
+});
+
 test('JejakBatik gallery changes both media and caption', async ({ page }) => {
   for (const [name, image, caption] of [
     ['Training curves', '.curves', 'Loss and accuracy'],

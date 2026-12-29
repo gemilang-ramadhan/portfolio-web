@@ -84,7 +84,7 @@ let seconds = 0,
   running = !reduced.matches,
   speed = 2,
   frame = 0,
-  last = 0,
+  last = null,
   visible = false;
 let position, heading, path, history, travelled, renderVessel;
 const speedAt = (i) =>
@@ -139,7 +139,7 @@ function advance(dt) {
 function update(now) {
   frame = 0;
   if (!running || !visible || root.inert || document.hidden) return;
-  const dt = Math.min(0.12, (now - last) / 1000) * speed;
+  const dt = last === null ? 0 : Math.min(0.12, (now - last) / 1000) * speed;
   last = now;
   if (sandbox) advance(dt);
   else seconds = Math.min(end, seconds + dt);
@@ -154,7 +154,8 @@ function setPlaying(on) {
   if (frame) cancelAnimationFrame(frame);
   frame = 0;
   if (running && visible && !root.inert && !document.hidden) {
-    last = performance.now();
+    // Start each run from its first frame timestamp, which can predate the play event.
+    last = null;
     frame = requestAnimationFrame(update);
   }
 }
