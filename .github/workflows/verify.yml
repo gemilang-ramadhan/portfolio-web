@@ -1,0 +1,29 @@
+name: Verify portfolio
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  portfolio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - name: Check committed site matches the build
+        run: |
+          if [ -n "$(git status --porcelain -- dist)" ]; then
+            git status --short -- dist
+            echo "Run npm run build and include the updated dist files."
+            exit 1
+          fi
+      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - run: npm test

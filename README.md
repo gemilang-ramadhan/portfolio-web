@@ -7,10 +7,16 @@ A static portfolio for Muhammad Gemilang Ramadhan’s work in network analysis, 
 Run `npm ci` and `npm run build` to generate the stylesheet and project scripts. Use `npm run dev` to watch CSS changes. Serve the site locally with `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist` and open http://localhost:4173.
 
 - Edit the deployed page directly in `dist/index.html`.
-- Edit styles in `src/input.css`. The build replaces `dist/output.css`.
+- Edit shared design tokens in `src/tokens.css` and component styles in `src/input.css`. The build replaces `dist/output.css`.
 - Navigation, project tabs, the JejakBatik gallery and the Jakarta clock are in `dist/script.js`.
 - Run `npm run build:projects` to rebuild `dist/simulation.js` and `dist/vessel.js` from `src/`.
 - The site ships from `dist/`. It requires no runtime package installation or external font service.
+
+## Verification
+
+From the repository root use Node 22, npm and Python 3. After `npm ci`, install the Playwright browser once with `npx --no-install playwright install --only-shell chromium`. Run `npm run build` and then `npm test`. The tests serve the current `dist/` on loopback port 4174 and stop the server on exit. Leave that port free.
+
+[Playwright checks](tests/portfolio.spec.js) cover navigation, résumé links, LSS-01, JejakBatik and JavaScript-disabled access in mobile and desktop Chromium. Use `npm test -- --project=mobile` for one viewport. For page edits also follow the visual checks in [DESIGN.md](DESIGN.md). GitHub Actions checks for changes in `dist/` after rebuilding a clean checkout, so include regenerated bundles with source changes.
 
 ## Design and content
 
@@ -18,7 +24,7 @@ The introduction uses the local portrait with a monochrome SVG filter. The sourc
 
 Experience entries show roles alongside their descriptions. The LSS-01 tabs share a single map area and text row. With JavaScript disabled, the source plot and project notes appear in sequence.
 
-Keep professional details consistent with `dist/assets/portfolio_gemilang.pdf`. Its download filename is `CV-Gemilang.pdf`.
+Keep professional details consistent with `dist/assets/portfolio_gemilang.pdf`. Its download filename is `CV-Gemilang.pdf`. Use the first eight SHA-256 hex digits of the PDF as the `?v=` value on all three résumé links.
 
 The Huawei mark in the experience list comes from the [official Huawei logo](https://www.huawei.com/-/media/hcomponent-header/1.0.1.20260908162100/component/img/huawei_logo.png) stored in `dist/assets/huawei-logo.png`.
 

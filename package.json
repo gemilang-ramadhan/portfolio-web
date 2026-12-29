@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "tailwindcss -i ./src/input.css -o ./dist/output.css --watch",
     "build": "npm run build:projects && tailwindcss -i ./src/input.css -o ./dist/output.css --minify",
-    "build:projects": "esbuild src/simulation.js --bundle --format=esm --splitting --chunk-names=[name] --minify --outdir=dist"
+    "build:projects": "esbuild src/simulation.js --bundle --format=esm --splitting --chunk-names=[name] --minify --outdir=dist",
+    "test": "playwright test"
   }
 }
