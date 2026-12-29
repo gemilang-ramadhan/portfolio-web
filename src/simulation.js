@@ -65,8 +65,11 @@ map.innerHTML = `
  <g class="vessel">
    <path d="M0 0 5.142 -6.128A8 8 0 0 1 5.142 6.128Z" fill="url(#fan)" stroke="#60eaff66" stroke-width=".08"/>
    <g class="hull">
-   <path d="M-1.3-.7H.67L1.75 0 .67 .7H-1.3Z" stroke="#043548" stroke-width=".16" fill="#fff"/>
-   <rect x="-.85" y="-.4" width="1.34" height=".8" fill="#1389be"/><rect x="-.68" y="-.32" width=".54" height=".64" fill="#f9ca5f"/>
+     <path d="M-1.72-.53Q.84-.88 1.9 0Q.84.88-1.72.53Z" stroke="#103768" stroke-width=".11" fill="#fff"/>
+     <path d="M-1.58-.38h.72v.76h-.72ZM-.32-.39H.8v.78H-.32Z" fill="#1766aa"/>
+     <path d="M-1.7.5v-.18l.58.23Z" fill="#149760"/>
+     <rect x="-.6" y="-.53" width=".2" height=".4" fill="#141922"/>
+     <circle cx="1.12" r=".12" fill="#acc5db"/>
    </g>
  </g>`;
 const vessel = map.querySelector('.vessel'),

@@ -5,7 +5,10 @@ const { readFileSync } = require('node:fs');
 test.beforeEach(async ({ page, baseURL }) => {
   await page.route('**/*', route =>
     new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
+  // Exercise the portfolio after a first-time visitor dismisses the film.
   await page.goto('/');
+  const intro = page.locator('#showcase');
+  if (await intro.isVisible()) await page.keyboard.press('Escape');
 });
 
 test.afterEach(async ({ page }) => {

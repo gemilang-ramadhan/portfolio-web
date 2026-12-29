@@ -31,15 +31,19 @@ The simulator uses a container query at 465px to put its key below the mode butt
 - Use `--radius-control`, `--radius-media`, `--radius-project` and `--radius-portrait`. Use `--rule` for dividers and `--focus-width` with `--focus-gap` for keyboard focus. Center icons in `--target` (44px minimum) controls using `--icon-sm`, `--icon` and `--icon-lg`. Use one filled View projects action, an outlined Resume and secondary text links. Pair the active navigation color with an underline.
 - Keep the project data and controls readable when motion is reduced. Keep the replay paused initially in that mode. Without JavaScript, show the original plot and stacked notes. On narrow screens use a static header with wrapping section links in place of the menu button. Cropping is intentional inside the phone frames, marks and portraits.
 
+## First-visit film
+
+Center the video in a native dialog on a dimmed backdrop. Leave at least one `--target` above and below the picture for dismissal. Click or tap the backdrop or press Escape to close. Fit the 16∶9 video and controls within the dynamic viewport up to `--film-width`. Keep the animated palette and Anton display lettering inside the film. Use the 960×540 encode through the 680px hero breakpoint and 1600×900 above it. Use the shared paper, ink, blue, control and focus tokens for playback. Start with sound on each opening, including replay. If the browser blocks autoplay with sound, retry muted once. During muted autoplay, the first tap or click on the picture fades sound in over 0.8 seconds while playback continues. Preserve manual mute on later taps. If both attempts are blocked, leave Play ready with sound. Show the poster until Play for reduced motion or data saving. Place white controls over a transparent bottom gradient inside the frame. Fade the controls on idle playback and show them when paused or using the keyboard. After dismissal or completion, keep the blue replay button in the lower right, clear of the footer link. When the gutter is too narrow, hide the disc on downward scroll and bring it back on upward scroll, at the footer or on keyboard focus. Only rotate the label when motion is allowed. Direct section links bypass the introduction.
+
 ## Verification
 
-Run `npm run build`, then `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`. With the local frontend-design skill installed, run the following from the project root.
+Run `npm run build`, then `npm run preview`. With the local frontend-design skill installed, run the following from the project root.
 
 ```sh
 scripts="${CODEX_HOME:-$HOME/.codex}/skills/frontend-design/scripts"
 node "$scripts/tokens.cjs" src/tokens.css src/input.css
 evidence=$(mktemp -d)
-node "$scripts/capture.cjs" http://127.0.0.1:4173/ "$evidence/home"
+node "$scripts/capture.cjs" http://127.0.0.1:4173/#home "$evidence/home"
 ```
 
-Inspect full pages and detail crops at 320×740, 390×844, 768×1024, 844×390 and 1440×900, plus both sides of changed breakpoints. Review literal measurements in context, especially media geometry. Check overflow, blocked controls, focus, heading clearance, column alignment and label wrapping. Exercise the mobile menu and Escape, each section link, résumé actions, LSS-01 keyboard tabs, replay and sandbox, both JejakBatik views, contact and return to top. Compare reduced motion and fallback states. Keep screenshots outside the repository.
+Check `/?intro` for playback, pause, sound, seeking, backdrop taps and clicks, Escape and completion. Check a reload without the query for a returning visit. Inspect full pages and detail crops at 320×740, 390×844, 768×1024, 844×390 and 1440×900, plus both sides of changed breakpoints. Review literal measurements in context, especially media geometry. Check overflow, blocked controls, focus, heading clearance, column alignment and label wrapping. Exercise the mobile menu and Escape, each section link, résumé actions, LSS-01 keyboard tabs, replay and sandbox, both JejakBatik views, contact and return to top. Compare reduced motion and fallback states. Keep screenshots outside the repository.

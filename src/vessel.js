@@ -21,32 +21,44 @@ export function createVessel(map) {
   sun.position.set(3, 5, 7);
   scene.add(boat, sun, new HemisphereLight(0xe2f6ff, 0x416288, 1.85));
 
-  const paint = new MeshLambertMaterial({ color: 0xffffff });
+  // A slight tilt shows the camera tower while the waterline stays on the track.
+  const model = new Group();
+  model.rotation.x = -0.23;
+  boat.add(model);
+  const white = new MeshLambertMaterial({ color: 0xffffff });
+  const blue = new MeshLambertMaterial({ color: 0x1766aa });
+  const navy = new MeshLambertMaterial({ color: 0x103768 });
+  const black = new MeshLambertMaterial({ color: 0x141922 });
+  const green = new MeshLambertMaterial({ color: 0x149760 });
+
   const shape = new Shape();
-  shape.moveTo(-1.48, -0.18);
-  shape.lineTo(0.77, -0.18);
-  shape.quadraticCurveTo(1.33, -0.17, 1.79, 0);
-  shape.quadraticCurveTo(1.33, 0.17, 0.77, 0.18);
-  shape.lineTo(-1.48, 0.18);
+  shape.moveTo(-1.68, -0.48);
+  shape.quadraticCurveTo(0.8, -0.82, 1.85, 0);
+  shape.quadraticCurveTo(0.8, 0.82, -1.68, 0.48);
   shape.closePath();
   const hull = new ExtrudeGeometry(shape, {
-    depth: 0.25, bevelSize: 0.06, bevelThickness: 0.1, bevelSegments: 2,
+    depth: 0.22, bevelSize: 0.045, bevelThickness: 0.045, bevelSegments: 2,
   });
-  for (const side of [-1, 1]) {
-    const pontoon = new Mesh(hull, paint);
-    pontoon.position.y = side * 0.62;
-    boat.add(pontoon);
-  }
+  const bottom = new Mesh(hull, navy);
+  const deck = new Mesh(hull, white);
+  deck.position.z = 0.21;
+  model.add(bottom, deck);
 
-  function deck(length, beam, depth, color, offset, z) {
-    const part = new Mesh(new BoxGeometry(length, beam, depth), new MeshLambertMaterial({ color }));
-    part.position.set(offset, 0, z);
-    boat.add(part);
+  function part(x, y, z, length, beam, height, paint) {
+    const mesh = new Mesh(new BoxGeometry(length, beam, height), paint);
+    mesh.position.set(x, y, z);
+    model.add(mesh);
+    return mesh;
   }
-  deck(2.1, 1.13, 0.18, 0xf4fbff, -0.1, 0.38);
-  deck(1.67, 0.86, 0.16, 0x096a90, -0.13, 0.55);
-  deck(0.6, 0.63, 0.18, 0xffad21, -0.48, 0.73);
-  deck(0.24, 0.65, 0.2, 0xffffff, 0.4, 0.75);
+  part(-1.22, 0, 0.52, 0.72, 0.77, 0.13, blue);
+  part(0.24, 0, 0.52, 1.12, 0.78, 0.13, blue);
+  part(1.11, 0, 0.53, 0.23, 0.25, 0.19, white);
+  for (const side of [-1, 1]) {
+    part(-1.44, side * 0.54, 0.32, 0.43, 0.04, 0.14, green);
+    part(-0.51, side * 0.34, 1.03, 0.16, 0.09, 1.22, white).rotation.x = side * 0.26;
+  }
+  part(-0.51, 0, 1.64, 0.2, 0.47, 0.08, white);
+  part(-0.49, 0, 1.76, 0.17, 0.39, 0.16, black);
 
   // Drive the wake from distance, so pausing and scrubbing are deterministic.
   const foam = new PlaneGeometry(0.78, 0.078);
@@ -55,7 +67,7 @@ export function createVessel(map) {
     const material = new MeshBasicMaterial({ color: 0x9beeff, transparent: true });
     for (const side of [-1, 1]) {
       const wave = new Mesh(foam, material);
-      wave.position.y = side * 0.62;
+      wave.position.y = side * 0.39;
       wave.rotation.z = -side * 0.35;
       pair.add(wave);
     }

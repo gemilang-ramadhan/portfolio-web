@@ -35,7 +35,37 @@
     </symbol>
     <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
   </svg>
+  <dialog id="showcase" aria-label="Gemilang’s video introduction" aria-describedby="showcase-summary">
+    <p class="sr-only" tabindex="-1" autofocus>Tap outside the video or press Escape to close.</p>
+    <p id="showcase-summary" class="sr-only">My app reviewed over 60,000 installation photos. Each batch of nine took under 15 seconds. I’m Gemilang Ramadhan, a data analyst intern at Huawei in Jakarta. I automate network quality reports with SQL Server and Python. I trained the JejakBatik classifier to recognize 26 batik patterns with TensorFlow and built a route planner for LSS-01. The animation shows its simulated 51.2-metre route. The soundtrack has music and sound effects only.</p>
+    <div class="film">
+      <video width="1600" height="900" playsinline preload="none" aria-label="Gemilang’s projects and skills"></video>
+      <div class="film-controls">
+        <button class="film-toggle" aria-label="Play introduction">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 4v16l14-8Z"/></svg>
+        </button>
+        <span class="film-time" aria-hidden="true">0:00 / 0:24</span>
+        <input type="range" min="0" max="24" value="0" step="0.1" disabled aria-label="Introduction timeline">
+        <button class="film-sound" aria-label="Mute introduction">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path class="film-waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
   <a class="skip-link" href="#main-content">Skip to content</a>
+  <button class="film-replay" type="button" hidden aria-label="Play intro video" aria-haspopup="dialog" aria-controls="showcase">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <defs><path id="intro-ring" d="M16 50a34 34 0 1 1 68 0a34 34 0 1 1-68 0"/></defs>
+      <text text-anchor="middle" fill="currentColor" font-size="12" font-weight="700" letter-spacing="1.6">
+        <textPath href="#intro-ring" startOffset="25%">PLAY INTRO</textPath>
+        <textPath href="#intro-ring" startOffset="75%">PLAY INTRO</textPath>
+      </text>
+      <path fill="currentColor" d="M11 44l1.6 4.4L17 50l-4.4 1.6L11 56l-1.6-4.4L5 50l4.4-1.6Z M89 44l1.6 4.4L95 50l-4.4 1.6L89 56l-1.6-4.4L83 50l4.4-1.6Z"/>
+    </svg>
+  </button>
   <header class="site-header">
     <nav class="nav-shell wrap" aria-label="Main navigation">
       <a class="wordmark" href="#home" aria-label="Gemilang Ramadhan, home">
@@ -63,7 +93,7 @@
       <div class="hero-copy">
         <p class="role">Data Analyst Intern at Huawei</p>
         <h1>Muhammad<br>Gemilang Ramadhan<span>.</span></h1>
-        <p class="intro">I automate network quality reports with SQL Server and Python. I also built an app that reviewed over 60,000 installation photos in one day of testing.</p>
+        <p class="intro">I automate network quality reports with SQL Server and Python. My app reviewed 60,000+ installation photos, taking under 15 seconds per batch of nine.</p>
         <div class="actions">
           <a class="primary" href="#work">View projects <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
           <div class="socials">
@@ -95,7 +125,7 @@
         <div class="job-copy">
           <p>I automated daily reports for XL and Smartfren with SQL Server and Python. The reports track nine network quality indicators for gaming and video streaming.</p>
           <p>I used Ookla and Opensignal data to rank the cities and server IPs with the largest week-over-week drops in network quality. I plotted 14-day trends in throughput, latency, packet loss and jitter.</p>
-          <p>My Python app reviewed <strong>60,000+ installation photos in one day of testing</strong>. It used MobileNetV2 to classify photos of network equipment and cabling, and optical character recognition (OCR) to extract speed test readings.</p>
+          <p>My Python app reviewed <strong>60,000+ installation photos</strong>. Each batch of nine took <strong>under 15 seconds</strong>. It used MobileNetV2 to classify photos of network equipment and cabling, and optical character recognition (OCR) to extract speed test readings.</p>
         </div>
       </article>
       <article class="job">

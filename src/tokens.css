@@ -57,6 +57,14 @@
   --s-56: 56px;
   --s-64: 64px;
 
+  --film-width: 960px;
+  --film-track: color-mix(in srgb, var(--paper) 38%, transparent);
+  --film-shade: color-mix(in srgb, var(--ink) 90%, transparent);
+  --replay-size: calc(var(--s-64) + var(--s-16));
+  --replay-edge: var(--s-24);
+  --replay-shadow: 0 var(--s-6) var(--s-20) color-mix(in srgb, var(--blue-hover) 24%, transparent);
+  --film-scrim: color-mix(in srgb, var(--ink) 68%, transparent);
+  --film-shadow: 0 var(--s-20) var(--s-64) var(--film-scrim);
   --page-width: 1160px;
   --prose-width: 720px;
   --intro-width: 28em;
@@ -107,6 +115,8 @@
 @media (max-width: 680px) {
   :root {
     --text-name: 9vw;
+    --replay-size: var(--s-64);
+    --replay-edge: var(--s-16);
     --text-intro: var(--text-body);
     --text-job: var(--text-lead);
     --text-contact: 4.5vw;

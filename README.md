@@ -4,7 +4,7 @@ A static portfolio for Muhammad Gemilang Ramadhan’s work in network analysis, 
 
 ## Development
 
-Run `npm ci` and `npm run build` to generate the stylesheet and project scripts. Use `npm run dev` to watch CSS changes. Serve the site locally with `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist` and open http://localhost:4173.
+Run `npm ci` and `npm run build` to generate the stylesheet and project scripts. Use `npm run dev` to watch CSS changes. Serve the site locally with `npm run preview` and open http://localhost:4173.
 
 - Edit the deployed page directly in `dist/index.html`.
 - Edit shared design tokens in `src/tokens.css` and component styles in `src/input.css`. The build replaces `dist/output.css`.
@@ -14,9 +14,15 @@ Run `npm ci` and `npm run build` to generate the stylesheet and project scripts.
 
 ## Verification
 
-From the repository root use Node 22, npm and Python 3. After `npm ci`, install the Playwright browser once with `npx --no-install playwright install --only-shell chromium`. Run `npm run build` and then `npm test`. The tests serve the current `dist/` on loopback port 4174 and stop the server on exit. Leave that port free.
+From the repository root use Node 22 and npm. After `npm ci`, install the Playwright browser once with `npx --no-install playwright install --only-shell chromium`. Run `npm run build` and then `npm test`. The tests serve the current `dist/` on loopback port 4174 and stop the server on exit. Leave that port free.
 
 [Playwright checks](tests/portfolio.spec.js) cover navigation, résumé links, LSS-01, JejakBatik and JavaScript-disabled access in mobile and desktop Chromium. Use `npm test -- --project=mobile` for one viewport. For page edits also follow the visual checks in [DESIGN.md](DESIGN.md). GitHub Actions checks for changes in `dist/` after rebuilding a clean checkout, so include regenerated bundles with source changes.
+
+### First-visit introduction
+
+The [player](dist/script.js) loads the [showcase](dist/assets/showcase.mp4) on a first home visit. It remembers the visit using `portfolio.introSeen` in local storage. The floating Play intro video button opens the film from the start without leaving the current section. Use `/?intro` to preview first entry or `/#home` to go straight to the page. The static host must support MP4 byte ranges for seeking. Use `npm run preview` for local playback.
+
+The [editable animation](reel/README.md) has its own dependencies. The normal site build leaves the rendered video and poster intact. Run `npm test -- tests/showcase.spec.js` for the [player checks](tests/showcase.spec.js).
 
 ## Design and content
 
@@ -42,4 +48,4 @@ The [JejakBatik team repository](https://github.com/akhmdrdlo/JejakBatik-Capston
 
 Scrub the timeline, restart or cycle through 1×, 2× and 4× playback. Sandbox mode uses an independent grid search with line-of-sight shortcuts in `src/navigation.js`. Tap the grid to plan around the six fixed obstacles or focus it and press Enter to navigate across the map. The original plot remains available without JavaScript.
 
-The map loads `src/vessel.js` as it approaches the viewport. It uses [Three.js](dist/assets/three-license.txt) for an illustrative twin-hull boat and a wake tied to distance traveled. The SVG map includes a fallback boat for browsers without WebGL 2. Visitors who prefer reduced motion start with the replay paused.
+The map loads `src/vessel.js` as it approaches the viewport. It uses [Three.js](dist/assets/three-license.txt) for a simplified model based on the LSS-01 photos and a wake tied to distance traveled. The SVG map includes a fallback boat for browsers without WebGL 2. Visitors who prefer reduced motion start with the replay paused.
